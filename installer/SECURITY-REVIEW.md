@@ -86,3 +86,13 @@ The proposed 0.2.7 changes are on a separate branch and are **not deployed yet**
 - Rechecked the protected Workers after staging: god-confiqs, god-confiqs-fixed, and vless-admin-panel retain their previous modified timestamps and script etags. The PANEL_BACKEND service binding on god-confiqs-fixed still targets vless-admin-panel; its existing D1 bindings are unchanged.
 - Requeried the old god-confiqs-tenants database: the inspected accounts, sessions, customers, workspaces, customer sessions, tenant users, proxies, settings, and recovery-code tables each contain zero rows. Its earlier schema is present, but the new installer does not use it.
 - External HTTP requests to the root and staging workers.dev hosts could not be resolved from this verification environment. Therefore, the staging URL, health response, and browser rendering remain unverified here. No live second-account installation was attempted.
+
+
+## 29 November 2026 — staging and account-state recheck
+
+- Cloudflare read-only API confirms Worker version 13 remains tagged `staging` for v0.2.7; it is a preview version, not a traffic deployment. Production remains on version 11 (v0.2.6.1) at 100% traffic. The Installer Worker still has no bindings.
+- External DNS resolution for the staging workers.dev URL failed from this verification environment; no HTTP response was obtained, so public runtime behavior remains unverified.
+- Read-only inspection confirms `god-confiqs-fixed` has its existing `PANEL_BACKEND` service binding to `vless-admin-panel`, plus D1 bindings including `TENANTS_DB` to `god-confiqs-tenants`. No protected Worker or database was changed.
+- The current D1 query API inspection of the previously provisioned `god-confiqs-tenants` database returned `SQLITE_AUTH`; current contents could not be rechecked. The previous audit recorded the inspected tables as empty, but that is not asserted as current state.
+- The source snapshot's health handler reports `0.2.7`; the production version's older health string may remain mismatched until a future promotion. Staging is not promoted.
+- No real second-account installation, registration, deployment, tenant-isolation, or externally reachable panel test has been completed. Release remains blocked on those tests.
