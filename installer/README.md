@@ -70,3 +70,8 @@ The GitHub Actions workflow runs static source/security checks, customer Worker 
 - **The production/root route was not promoted:** Cloudflare still reports version 11 (v0.2.6.1) at 100% traffic. Version 13 is a staging URL only.
 - The version URL uses the installer's existing Worker configuration/resources; it is not an isolated Cloudflare account or separate environment.
 - The verification environment could not resolve/fetch the public workers.dev host. Open /health and / in an external browser before promoting the version. Do not treat this preview as production-ready.
+
+
+## 29 November 2026 recheck
+
+Version 13 is still a `staging` preview of v0.2.7; production remains version 11 (v0.2.6.1) at 100% traffic. The staging URL could not be resolved from the current verification environment. The Installer Worker has no bindings. The `god-confiqs-fixed` Worker still has its existing service binding to `vless-admin-panel` and a `TENANTS_DB` binding to `god-confiqs-tenants`; no protected resources were changed. The D1 contents could not be rechecked this run because the read-only query was rejected with `SQLITE_AUTH`. The installer remains preview-only and is not ready for public production use.
