@@ -52,7 +52,7 @@ const checks = [
   ["landing page discloses broad Workers and D1 permissions", /workers_scripts:write/.test(page) && /d1:write/.test(page)],
   ["landing page explains public OAuth domain-verification blocker", /TXT/.test(page) && /Device Authorization/.test(page) && /workers.dev/.test(page)],
   ["Windows command matches the downloaded filename", /node god-confiqs-installer\.mjs/.test(page) && !/node \.god-confiqs-installer/.test(page)],
-  ["installer version is consistent", /version:"0\\.2\\.8"/.test(worker) && /نسخه آزمایشی ۰٫۲٫۸/.test(page)],
+  ["installer version is consistent", worker.includes('version:"0.2.8"') && page.includes("نسخه آزمایشی ۰٫۲٫۸")],
   ["Worker embeds the current installer source", embedded("installer") === installer],
   ["Worker embeds the current customer Worker template", embedded("panelTemplate") === panel],
   ["Worker embeds the current SQL schema", embedded("schemaTemplate") === schema],
