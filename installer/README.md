@@ -75,3 +75,10 @@ The GitHub Actions workflow runs static source/security checks, customer Worker 
 ## 29 November 2026 recheck
 
 Version 13 is still a `staging` preview of v0.2.7; production remains version 11 (v0.2.6.1) at 100% traffic. The staging URL could not be resolved from the current verification environment. The Installer Worker has no bindings. The `god-confiqs-fixed` Worker still has its existing service binding to `vless-admin-panel` and a `TENANTS_DB` binding to `god-confiqs-tenants`; no protected resources were changed. The D1 contents could not be rechecked this run because the read-only query was rejected with `SQLITE_AUTH`. The installer remains preview-only and is not ready for public production use.
+
+
+## 1 December 2026 — installer version-origin pinning
+
+The downloaded CLI now receives its template base URL from the exact `workers.dev` host that served it. A script downloaded from the staging alias fetches the Worker and SQL templates from that same staging origin rather than silently falling back to the production root. The Worker only performs this substitution for `workers.dev` hostnames, and the CLI continues to verify both templates against pinned SHA-256 hashes. CI now exercises root and staging origins and checks that template requests stay on the same origin. This is a source/CI improvement; it has not yet been uploaded to Cloudflare or promoted.
+
+A read-only Cloudflare recheck confirms the Installer Worker has no bindings, version 13 remains tagged `staging`, and the root traffic deployment remains version 11 at 100%. The old `god-confiqs-tenants` database currently exposes its legacy schema tables, including `accounts`, `sessions`, `gc_customers`, `gc_customer_workspaces`, `tenant_users`, `tenant_proxies`, and `tenant_settings`; no row contents were queried, and the new installer does not use this database. `god-confiqs-fixed` retains its existing `PANEL_BACKEND` service binding and `TENANTS_DB` binding. Protected Workers were not modified.
