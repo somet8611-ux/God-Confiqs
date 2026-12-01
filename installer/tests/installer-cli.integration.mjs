@@ -8,6 +8,8 @@ import { dirname } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const installerPath = join(here, "..", "installer.mjs");
+const installerSource = readFileSync(installerPath, "utf8");
+const originMarker = "__GOD_CONFIQS_INSTALLER_ORIGIN__";
 const panelSource = readFileSync(join(here, "..", "templates", "customer-worker.js"), "utf8");
 const schemaSource = readFileSync(join(here, "..", "templates", "schema.sql"), "utf8");
 const tempDirs = [];
@@ -17,7 +19,7 @@ function readJsonLines(path) {
   return readFileSync(path, "utf8").split(/\r?\n/).filter(Boolean).map(JSON.parse);
 }
 
-async function makeCase(accountInput, confirmation, authMode = "oauth") {
+async function makeCase(accountInput, confirmation, authMode = "oauth", installerOrigin = "https://god-confiqs-installer.zeus-n73k47.workers.dev") {
   const root = mkdtempSync(join(tmpdir(), "god-confiqs-cli-test-"));
   tempDirs.push(root);
   const bin = join(root, "bin");
@@ -26,6 +28,10 @@ async function makeCase(accountInput, confirmation, authMode = "oauth") {
   mkdirSync(fixtures, { recursive: true });
   writeFileSync(join(fixtures, "customer-worker.js"), panelSource);
   writeFileSync(join(fixtures, "schema.sql"), schemaSource);
+
+  const servedInstallerPath = join(root, "god-confiqs-installer.mjs");
+  assert.ok(installerSource.includes(`const BASE = "${originMarker}";`), "source must contain the origin marker");
+  writeFileSync(servedInstallerPath, installerSource.replace(originMarker, installerOrigin));
 
   const wranglerLog = join(root, "wrangler.jsonl");
   const fetchLog = join(root, "fetch.jsonl");
@@ -42,8 +48,8 @@ async function makeCase(accountInput, confirmation, authMode = "oauth") {
     '  const url = new URL(raw);',
     '  const headers = new Headers(init.headers || {});',
     '  appendFileSync(process.env.TEST_FETCH_LOG, JSON.stringify({url:url.toString(),method:init.method||"GET",hasAuthorization:headers.has("authorization"),hasBody:Boolean(init.body)}) + "\\n");',
-    '  if (url.origin === "https://god-confiqs-installer.zeus-n73k47.workers.dev" && url.pathname === "/template/worker.js") return new Response(readFileSync(join(process.env.TEST_FIXTURE_ROOT,"customer-worker.js"),"utf8"),{status:200});',
-    '  if (url.origin === "https://god-confiqs-installer.zeus-n73k47.workers.dev" && url.pathname === "/template/schema.sql") return new Response(readFileSync(join(process.env.TEST_FIXTURE_ROOT,"schema.sql"),"utf8"),{status:200});',
+    '  if (url.origin === process.env.TEST_INSTALLER_ORIGIN && url.pathname === "/template/worker.js") return new Response(readFileSync(join(process.env.TEST_FIXTURE_ROOT,"customer-worker.js"),"utf8"),{status:200});',
+    '  if (url.origin === process.env.TEST_INSTALLER_ORIGIN && url.pathname === "/template/schema.sql") return new Response(readFileSync(join(process.env.TEST_FIXTURE_ROOT,"schema.sql"),"utf8"),{status:200});',
     '  if (url.hostname.endsWith(".workers.dev") && url.pathname === "/health") return Response.json({ok:true,database:true,tables:true,service:"god-confiqs-panel",legacyPanelConnected:false},{status:200});',
     '  return realFetch(input,init);',
     '};'
@@ -89,13 +95,14 @@ async function makeCase(accountInput, confirmation, authMode = "oauth") {
     TEST_FIXTURE_ROOT: fixtures,
     TEST_WRANGLER_LOG: wranglerLog,
     TEST_FETCH_LOG: fetchLog,
+    TEST_INSTALLER_ORIGIN: installerOrigin,
     TEST_AUTH_MODE: authMode,
     CLOUDFLARE_API_TOKEN: "sentinel-api-token-must-not-reach-wrangler",
     CLOUDFLARE_API_KEY: "sentinel-api-key-must-not-reach-wrangler",
     CLOUDFLARE_EMAIL: "sentinel-email@example.invalid",
     CLOUDFLARE_ACCOUNT_ID: "sentinel-account-id-must-not-override"
   };
-  const child = spawn(process.execPath, [installerPath], {
+  const child = spawn(process.execPath, [servedInstallerPath], {
     cwd: root,
     env,
     stdio: ["pipe", "pipe", "pipe"]
@@ -130,7 +137,8 @@ async function makeCase(accountInput, confirmation, authMode = "oauth") {
 try {
   const accountId = "0123456789abcdef0123456789abcdef";
 
-  const success = await makeCase(accountId, "YES");
+  const stagingOrigin = "https://staging-god-confiqs-installer.zeus-n73k47.workers.dev";
+  const success = await makeCase(accountId, "YES", "oauth", stagingOrigin);
   assert.equal(success.result.status, 0, success.result.stdout + "\n" + success.result.stderr);
   const commands = success.wranglerRows.map((row) => row.args[2] === "d1" ? row.args.slice(2, 4).join(" ") : row.args[2]);
   assert.ok(commands.includes("--version"), "Wrangler version check should run");
@@ -141,6 +149,9 @@ try {
   assert.ok(commands.includes("deploy"), "the new customer Worker should be deployed");
   assert.ok(success.wranglerRows.every((row) => Object.values(row.envState).every((value) => value === false)), "inherited API credentials/account override must not reach Wrangler");
   assert.ok(success.fetchRows.length >= 3, "templates and generated panel health should be fetched");
+  const templateFetches = success.fetchRows.filter((row) => row.url.includes("/template/"));
+  assert.equal(templateFetches.length, 2, "both pinned templates should be downloaded");
+  assert.ok(templateFetches.every((row) => new URL(row.url).origin === stagingOrigin), "a staging installer must fetch templates from the same staging origin");
   assert.ok(success.fetchRows.every((row) => row.method === "GET" && !row.hasAuthorization && !row.hasBody), "no OAuth credential, API token, or bootstrap code may be sent to the installer host");
   assert.ok(success.result.stdout.includes("SUCCESS: Worker and D1 deployed."), "success path should report deployment");
   const workerDirs = readdirSync(success.root, { withFileTypes: true }).filter((entry) => entry.isDirectory() && /^god-confiqs-[a-f0-9]{10}$/.test(entry.name));
