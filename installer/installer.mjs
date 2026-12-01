@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { randomBytes, createHash } from "node:crypto";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-const BASE = "https://god-confiqs-installer.zeus-n73k47.workers.dev";
+const BASE = "__GOD_CONFIQS_INSTALLER_ORIGIN__";
 const PANEL_SHA256 = "6a77be30de3ed343fb83bca900eb32dd5b59db4781631b70720605dc8d73b3b6";
 const SCHEMA_SHA256 = "284c27b12dfe1a1dca05589681b6cba7ef133609409858a8ec618a3748bb73ae";
 const rl = readline.createInterface({input,output});
