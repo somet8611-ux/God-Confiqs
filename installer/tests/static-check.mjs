@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import installerWorker from "../worker.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -46,6 +47,8 @@ const checks = [
   ["provided account ID is validated before resource creation", installer.includes('if(accountId&&!/^[a-f0-9]{32}$/i.test(accountId))')],
   ["workers.dev URL parser accepts single- and multi-label hosts", installer.includes('(?:\\.[a-z0-9-]+)*\\.workers\\.dev')],
   ["template integrity hashes are pinned", /PANEL_SHA256/.test(installer) && /SCHEMA_SHA256/.test(installer)],
+  ["installer origin is injected instead of hard-coded to production", installer.includes(`const BASE = "${"__GOD_CONFIQS_INSTALLER_ORIGIN__"}";`) && /installer\\.replace\\("__GOD_CONFIQS_INSTALLER_ORIGIN__",u\\.origin\\)/.test(worker)],
+  ["installer download is limited to workers.dev hosts", /workers\\\\\\.dev/.test(worker) && /Download the installer from its workers\\.dev address/.test(worker)],
   ["landing page discloses broad Workers and D1 permissions", /workers_scripts:write/.test(page) && /d1:write/.test(page)],
   ["landing page explains public OAuth domain-verification blocker", /TXT/.test(page) && /Device Authorization/.test(page) && /workers.dev/.test(page)],
   ["Windows command matches the downloaded filename", /node god-confiqs-installer\.mjs/.test(page) && !/node \.god-confiqs-installer/.test(page)],
@@ -63,3 +66,24 @@ for (const [name, ok] of checks) {
   assert.ok(ok, name);
 }
 console.log("\n" + checks.length + " static security and consistency checks passed.");
+
+
+// Verify that a version-alias download remains pinned to the same version host.
+for (const origin of [
+  "https://god-confiqs-installer.zeus-n73k47.workers.dev",
+  "https://staging-god-confiqs-installer.zeus-n73k47.workers.dev"
+]) {
+  const response = await installerWorker.fetch(new Request(origin + "/installer.mjs"), {});
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("cache-control") || "", /no-store/);
+  const served = await response.text();
+  assert.ok(served.includes('const BASE = "' + origin + '";'), "served CLI must use the request origin");
+  assert.ok(!served.includes("__GOD_CONFIQS_INSTALLER_ORIGIN__"), "served CLI must not retain the origin placeholder");
+  const panelResponse = await installerWorker.fetch(new Request(origin + "/template/worker.js"), {});
+  const schemaResponse = await installerWorker.fetch(new Request(origin + "/template/schema.sql"), {});
+  assert.equal(await panelResponse.text(), panel);
+  assert.equal(await schemaResponse.text(), schema);
+}
+const rejectedHost = await installerWorker.fetch(new Request("https://example.com/installer.mjs"), {});
+assert.equal(rejectedHost.status, 400, "installer source must not be generated for non-workers.dev hosts");
+console.log("PASS  root and staging downloads use their own workers.dev origin and matching templates");
