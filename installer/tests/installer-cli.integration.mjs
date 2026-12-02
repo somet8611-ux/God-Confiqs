@@ -50,7 +50,12 @@ async function makeCase(accountInput, confirmation, authMode = "oauth", installe
     '  appendFileSync(process.env.TEST_FETCH_LOG, JSON.stringify({url:url.toString(),method:init.method||"GET",hasAuthorization:headers.has("authorization"),hasBody:Boolean(init.body)}) + "\\n");',
     '  if (url.origin === process.env.TEST_INSTALLER_ORIGIN && url.pathname === "/template/worker.js") return new Response(readFileSync(join(process.env.TEST_FIXTURE_ROOT,"customer-worker.js"),"utf8"),{status:200});',
     '  if (url.origin === process.env.TEST_INSTALLER_ORIGIN && url.pathname === "/template/schema.sql") return new Response(readFileSync(join(process.env.TEST_FIXTURE_ROOT,"schema.sql"),"utf8"),{status:200});',
-    '  if (url.hostname.endsWith(".workers.dev") && url.pathname === "/health") return Response.json({ok:true,database:true,tables:true,service:"god-confiqs-panel",legacyPanelConnected:false},{status:200});',
+    '  if (url.hostname.endsWith(".workers.dev") && url.pathname === "/health") {',
+    '    const attempt = Number(process.env.TEST_HEALTH_ATTEMPTS || "0") + 1;',
+    '    process.env.TEST_HEALTH_ATTEMPTS = String(attempt);',
+    '    if (attempt <= Number(process.env.TEST_HEALTH_523_COUNT || "0")) return new Response("workers.dev DNS propagation pending",{status:523});',
+    '    return Response.json({ok:true,database:true,tables:true,service:"god-confiqs-panel",legacyPanelConnected:false},{status:200});',
+    '  }',
     '  return realFetch(input,init);',
     '};'
   ].join("\n");
@@ -97,6 +102,7 @@ async function makeCase(accountInput, confirmation, authMode = "oauth", installe
     TEST_FETCH_LOG: fetchLog,
     TEST_INSTALLER_ORIGIN: installerOrigin,
     TEST_AUTH_MODE: authMode,
+    TEST_HEALTH_523_COUNT: "2",
     CLOUDFLARE_API_TOKEN: "sentinel-api-token-must-not-reach-wrangler",
     CLOUDFLARE_API_KEY: "sentinel-api-key-must-not-reach-wrangler",
     CLOUDFLARE_EMAIL: "sentinel-email@example.invalid",
@@ -149,6 +155,9 @@ try {
   assert.ok(commands.includes("deploy"), "the new customer Worker should be deployed");
   assert.ok(success.wranglerRows.every((row) => Object.values(row.envState).every((value) => value === false)), "inherited API credentials/account override must not reach Wrangler");
   assert.ok(success.fetchRows.length >= 3, "templates and generated panel health should be fetched");
+  const healthFetches = success.fetchRows.filter((row) => new URL(row.url).pathname === "/health");
+  assert.equal(healthFetches.length, 3, "the installer should retry two transient HTTP 523 responses before accepting health");
+  console.log("PASS  retries transient workers.dev HTTP 523 DNS-propagation responses");
   const templateFetches = success.fetchRows.filter((row) => row.url.includes("/template/"));
   assert.equal(templateFetches.length, 2, "both pinned templates should be downloaded");
   assert.ok(templateFetches.every((row) => new URL(row.url).origin === stagingOrigin), "a staging installer must fetch templates from the same staging origin");
