@@ -87,3 +87,8 @@ Cloudflare confirms the Installer Worker has no bindings, version 15 is the curr
 ## 2 December 2026 — first-deploy workers.dev health retry
 
 The first-deploy health probe now allows for workers.dev DNS propagation. Cloudflare's Workers getting-started guide notes that a newly enabled workers.dev hostname can temporarily return HTTP 523 and recommends waiting about a minute. The installer now makes up to 12 health attempts, with an 8-second request timeout and 5-second pauses between attempts. It retries transient network failures, HTTP 523/5xx, 404 during propagation, and 429; other permanent 4xx responses stop early. If health never becomes ready, the message warns that the Worker and D1 may already exist and explicitly says not to rerun the installer, avoiding accidental duplicate resources. The CLI integration test now simulates two 523 responses before a healthy response. This v0.2.9 source change is on the draft PR branch and has not yet been uploaded to Cloudflare.
+
+
+## 4 December 2026 — deployment-state correction
+
+The 2 December v0.2.9 change **was uploaded** to Cloudflare as Worker version 16 and assigned the `staging` alias. Cloudflare's current read-only API reports version 16 at the staging alias, while the active root percentage deployment remains version 11 at 100%. Version 16 has not been promoted to production. See [STATUS-2026-12-04.md](./STATUS-2026-12-04.md) for the exact readback and remaining release blockers.
