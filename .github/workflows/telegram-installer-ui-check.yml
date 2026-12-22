@@ -1,0 +1,27 @@
+name: Telegram installer UI checks
+
+on:
+  push:
+    branches:
+      - telegram-installer-oauth-ux
+    paths:
+      - "telegram-installer/**"
+      - ".github/workflows/telegram-installer-ui-check.yml"
+  pull_request:
+    paths:
+      - "telegram-installer/**"
+      - ".github/workflows/telegram-installer-ui-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ui-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate UI safety and expected flow
+        run: node telegram-installer/tests/ui-check.mjs
