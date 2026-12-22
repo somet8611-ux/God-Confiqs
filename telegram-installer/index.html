@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1018">
+<meta name="referrer" content="no-referrer">
+<title>راه‌اندازی پنل اختصاصی | GOD CONFIQS</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1018;--panel:#131c28;--panel2:#1b2938;--line:#2b3c4d;--text:#f4f7fb;--muted:#9aabba;--lime:#c9f36a;--blue:#8eb8ff;--warn:#ffd27a;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1d2b25 0,transparent 36%),var(--bg);color:var(--text);font:500 15px/1.85 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.shell{width:min(780px,100%);margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:11px}.mark{width:44px;height:44px;border-radius:15px;background:var(--lime);color:#11190b;display:grid;place-items:center;font-weight:950;font-size:23px}.brand b{display:block;letter-spacing:1.2px;font:850 15px system-ui}.brand small{color:var(--muted);font-size:11px}.pill{border:1px solid #536044;color:var(--lime);border-radius:999px;padding:4px 10px;font-size:11px;white-space:nowrap}
+h1{font-size:clamp(25px,6vw,36px);line-height:1.45;margin:0 0 8px;letter-spacing:-.6px}.lead{color:var(--muted);margin:0 0 22px}.hero{padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#17251f,#121b27 65%);margin-bottom:16px}.hero p{margin:0;color:#d4decf}.progress{display:flex;gap:7px;margin:18px 0 22px}.progress span{height:5px;flex:1;background:#263444;border-radius:9px}.progress span.on{background:var(--lime)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:14px 0}.step-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}.num{width:34px;height:34px;border-radius:12px;background:#293b2a;color:var(--lime);display:grid;place-items:center;font-weight:900;flex:none}.card h2{font-size:18px;margin:0}.muted{color:var(--muted)}.small{font-size:13px}.steps{padding:0 20px 0 0;margin:12px 0}.steps li{padding:4px 0 7px}.steps b{color:#eaf3df}.note{border-right:3px solid var(--warn);background:#292519;color:#f3dfb8;padding:11px 13px;border-radius:10px;font-size:13px;margin:14px 0}.good{border-right:3px solid var(--lime);background:#1c2a20;color:#dff4c1;padding:11px 13px;border-radius:10px;font-size:13px;margin:14px 0}
+.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:13px;color:#dce5ef}.field input{width:100%;min-height:50px;border-radius:13px;border:1px solid #405268;background:#0d1520;color:white;padding:11px 13px;direction:ltr;text-align:left;outline:none}.field input:focus{border-color:var(--lime);box-shadow:0 0 0 3px #c9f32618}.copyrow{display:flex;gap:8px;align-items:stretch}.copyrow code{flex:1;min-width:0;overflow-wrap:anywhere;direction:ltr;text-align:left;display:flex;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#0b131d;font:12px/1.6 ui-monospace,monospace;color:#d9e7f8}.btn{border:0;border-radius:13px;padding:11px 16px;min-height:46px;background:var(--lime);color:#10170a;font-weight:850}.btn.secondary{background:#263647;color:#eaf2fa;border:1px solid #3b5064}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.check{display:flex;gap:9px;align-items:flex-start;color:#d8e2ed;font-size:13px;margin:12px 0}.check input{margin-top:7px;accent-color:var(--lime);width:18px;height:18px;flex:none}.status{min-height:24px;color:var(--muted);font-size:12px;margin-top:9px}.footer{text-align:center;color:#718294;font-size:11px;padding:20px 0}.hidden{display:none!important}
+@media(max-width:480px){.shell{padding-left:12px;padding-right:12px}.hero,.card{padding:17px}.copyrow{flex-direction:column}.copyrow .btn{width:100%}.top{margin-bottom:18px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand"><div class="mark">G</div><div><b>GOD CONFIQS</b><small>PRIVATE ACCESS · INSTALLER</small></div></div><span class="pill">پیش‌نمایش توسعه</span></header>
+<section class="hero"><h1>پنل اختصاصی خودت رو بساز 👑</h1><p>راهنمای ساده برای اتصال حساب Cloudflare و ساخت فضای مستقل. بدون ترمینال و بدون ارسال رمز یا API Token.</p></section>
+<div class="progress" aria-label="مراحل راه‌اندازی"><span class="on" id="bar1"></span><span id="bar2"></span><span id="bar3"></span></div>
+<section class="card" id="step1">
+<div class="step-head"><span class="num">۱</span><h2>ساخت OAuth Client در Cloudflare</h2></div>
+<p class="muted small">این مرحله فقط یک‌بار در حساب Cloudflare خودت انجام می‌شود. از داشبورد رسمی Cloudflare شروع کن.</p>
+<ol class="steps">
+<li>وارد <b>Cloudflare Dashboard</b> شو و حساب موردنظرت رو انتخاب کن.</li>
+<li>از مسیر <b>Manage Account → OAuth clients</b> گزینه <b>Create client</b> رو بزن.</li>
+<li>نام برنامه رو <b>GOD CONFIQS Personal Installer</b> قرار بده.</li>
+<li>نوع پاسخ <b>Code</b> و نوع مجوز <b>Authorization Code</b> باشه.</li>
+<li>روش احراز هویت توکن <b>None</b> و حالت کلاینت <b>Private</b> باقی بمونه.</li>
+<li>آدرس بازگشت زیر رو دقیقاً در Redirect URLs اضافه کن.</li>
+</ol>
+<div class="field"><label>آدرس بازگشت (Redirect URL)</label><div class="copyrow"><code id="callback">https://YOUR-INSTALLER-HOST/oauth/callback</code><button class="btn secondary" id="copyCallback" type="button">کپی آدرس</button></div></div>
+<div class="note">کلاینت Private فقط توسط اعضای همان حساب Cloudflare قابل تأیید است؛ بنابراین OAuth Client را در همان حسابی بساز که قرار است پنل داخل آن ایجاد شود.</div>
+<div class="good">فقط Client ID لازم می‌شود. Client Secret، API Token، Global API Key، رمز عبور یا کد بازیابی را هیچ‌وقت اینجا یا در تلگرام وارد نکن.</div>
+<label class="check"><input id="understood" type="checkbox"> مراحل بالا رو انجام دادم و کلاینت رو روی حالت Private گذاشتم.</label>
+<div class="actions"><button class="btn" id="next1" type="button" disabled>مرحله بعد</button><button class="btn secondary" id="openCloudflare" type="button">باز کردن Cloudflare</button></div>
+</section>
+<section class="card hidden" id="step2">
+<div class="step-head"><span class="num">۲</span><h2>ثبت Client ID</h2></div>
+<p class="muted small">بعد از ساخت OAuth Client، مقدار Client ID رو کپی کن و اینجا وارد کن. این مقدار شناسه عمومی برنامه است؛ Secret نیست.</p>
+<div class="field"><label for="clientId">Cloudflare Client ID</label><input id="clientId" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Client ID را اینجا وارد کن"></div>
+<label class="check"><input id="privateConfirm" type="checkbox"> مطمئنم کلاینت من Private است و Redirect URL را دقیقاً مطابق بالا ثبت کرده‌ام.</label>
+<div class="actions"><button class="btn" id="validateClient" type="button">بررسی Client ID</button><button class="btn secondary" id="back2" type="button">بازگشت</button></div>
+<p class="status" id="clientStatus" role="status" aria-live="polite"></p>
+</section>
+<section class="card hidden" id="step3">
+<div class="step-head"><span class="num">۳</span><h2>آماده‌سازی اتصال امن</h2></div>
+<p class="muted">اطلاعات واردشده فقط در همین صفحه و حافظه موقت آن نگهداری می‌شود؛ در localStorage یا URL ذخیره نمی‌شود.</p>
+<div class="note">اتصال واقعی OAuth هنوز فعال نشده است. تا زمانی که مسیر امن سرور، PKCE، اعتبارسنجی state و بررسی دسترسی‌ها تکمیل و آزمایش نشوند، هیچ انتقالی به Cloudflare و هیچ منبعی ساخته نمی‌شود.</div>
+<div class="good">تا اینجا فقط راهنمای راه‌اندازی و اعتبارسنجی اولیه رابط انجام شده؛ هنوز دسترسی به حساب Cloudflare گرفته نشده است.</div>
+<div class="actions"><button class="btn" type="button" disabled>اتصال به Cloudflare — به‌زودی</button><button class="btn secondary" id="back3" type="button">بازگشت</button></div>
+</section>
+<p class="status" id="globalStatus" role="status" aria-live="polite"></p>
+<footer class="footer">GOD CONFIQS · نسخه آزمایشی · هیچ منبع Cloudflare در این صفحه ساخته نمی‌شود.</footer>
+</div>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const steps=[ $("step1"),$("step2"),$("step3") ];
+let current=0, clientId="";
+const callback=location.protocol==="https:"?location.origin+"/oauth/callback":"https://YOUR-INSTALLER-HOST/oauth/callback";
+$("callback").textContent=callback;
+function show(n){current=n;steps.forEach((s,i)=>s.classList.toggle("hidden",i!==n));for(let i=1;i<=3;i++)$("bar"+i).classList.toggle("on",i<=n+1);window.scrollTo({top:0,behavior:"smooth"});}
+async function copy(value){try{await navigator.clipboard.writeText(value);$("globalStatus").textContent="کپی شد ✓";}catch{$("globalStatus").textContent="کپی خودکار ممکن نیست؛ آدرس را لمس طولانی کن و کپی کن.";}}
+$("copyCallback").addEventListener("click",()=>copy(callback));
+$("openCloudflare").addEventListener("click",()=>window.open("https://dash.cloudflare.com/?to=/:account/oauth-clients","_blank","noopener,noreferrer"));
+$("understood").addEventListener("change",e=>$("next1").disabled=!e.target.checked);
+$("next1").addEventListener("click",()=>show(1));
+$("back2").addEventListener("click",()=>show(0));
+$("back3").addEventListener("click",()=>show(1));
+$("validateClient").addEventListener("click",()=>{
+ const value=$("clientId").value.trim();
+ if(!/^[A-Za-z0-9._~-]{12,200}$/.test(value)){ $("clientStatus").textContent="Client ID معتبر به نظر نمی‌رسد؛ مقدار را از داشبورد Cloudflare دوباره کپی کن.";return; }
+ if(!$("privateConfirm").checked){$("clientStatus").textContent="لطفاً تأیید کن که کلاینت Private است و آدرس بازگشت درست ثبت شده.";return;}
+ clientId=value;
+ $("clientStatus").textContent="ساختار Client ID قابل قبول است. هنوز OAuth شروع نشده است.";
+ show(2);
+});
+window.addEventListener("pagehide",()=>{clientId="";$("clientId").value="";});
+})();
+</script>
+</body></html>
