@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+assert.match(html, /lang="fa" dir="rtl"/);
+assert.match(html, /oauth\/callback/);
+assert.match(html, /Authorization Code/);
+assert.match(html, /Private/);
+assert.match(html, /Client ID/);
+assert.doesNotMatch(html, /localStorage|sessionStorage/);
+assert.doesNotMatch(html, /CLOUDFLARE_API_TOKEN|Global API Key input/i);
+assert.match(html, /اتصال واقعی OAuth هنوز فعال نشده است/);
+assert.match(html, /disabled>اتصال به Cloudflare/);
+console.log("Telegram installer UI checks passed.");
