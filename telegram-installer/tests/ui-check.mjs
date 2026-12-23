@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 assert.match(html, /lang="fa" dir="rtl"/);
 assert.match(html, /oauth\/callback/);
 assert.match(html, /Authorization Code/);
