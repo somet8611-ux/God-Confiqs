@@ -92,3 +92,15 @@ The first-deploy health probe now allows for workers.dev DNS propagation. Cloudf
 ## 4 December 2026 — deployment-state correction
 
 The 2 December v0.2.9 change **was uploaded** to Cloudflare as Worker version 16 and assigned the `staging` alias. Cloudflare's current read-only API reports version 16 at the staging alias, while the active root percentage deployment remains version 11 at 100%. Version 16 has not been promoted to production. See [STATUS-2026-12-04.md](./STATUS-2026-12-04.md) for the exact readback and remaining release blockers.
+
+
+## 26 December 2026 — current live readback
+
+- Cloudflare read-only API currently reports version 16 tagged `staging` (commit `079f3bd3a2639948b454d7027c624e98571eb119`). The active root production deployment remains version 11 at 100% traffic. Version 16 has not been promoted.
+- The current GitHub installer branch HEAD is `4edeb554b8107b58ba9c09b0107ea51b7320fa3b`; staging therefore does not match the branch HEAD.
+- The Installer Worker still has no bindings; workers.dev and Version URLs are enabled.
+- GitHub Actions run #100 passed source syntax, security invariants, mocked CLI integration, and in-memory customer Worker integration tests. These are not live Cloudflare provisioning or public reachability tests.
+- External requests to the root and staging workers.dev URLs could not be opened from the verification environment. Open `/` and `/health` from an external browser before any production promotion.
+- Two existing Test Account Worker/D1 pairs were observed with separate D1 bindings and matching basic table sets. Their table counts are zero; this is configuration-level separation, not proof of live runtime isolation.
+- The `god-confiqs-tenants` legacy D1 remains separate and must not be reused for new installations.
+- No protected Worker or D1 was modified. Do not treat the Installer as production-ready until live device authorization, provisioning, registration, session/security, isolation and external health checks pass.
