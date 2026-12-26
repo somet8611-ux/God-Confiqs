@@ -111,3 +111,31 @@ The proposed 0.2.7 changes are on a separate branch and are **not deployed yet**
 ## 2 December 2026 — first-deploy health propagation hardening
 
 The previous CLI checked the newly deployed panel six times with 1.5-second pauses (about nine seconds total). Cloudflare's official Workers getting-started guide documents that first-time workers.dev DNS propagation can temporarily return HTTP 523 and says to wait about a minute. This could cause a false installation failure after the Worker and D1 had already been created. The CLI now retries up to 12 times, using an 8-second per-request timeout and five-second pauses; it retries network errors, 523/5xx, 404, and 429, and stops early on other permanent 4xx responses. On exhaustion it clearly warns that resources may already exist and tells the user not to rerun the installer. The one-time bootstrap code remains in the private local project folder. The mocked CLI integration test returns HTTP 523 twice before returning a valid health response. This source patch is not deployed yet; CI must pass before a staging upload.
+
+
+## 26 December 2026 — live read-only recheck
+
+- GitHub branch HEAD is `4edeb554b8107b58ba9c09b0107ea51b7320fa3b`; PR #3 remains open and Draft. CI run #100 on this HEAD completed successfully, including syntax checks, security invariants, mocked CLI integration, and in-memory customer Worker integration tests. Branch protection is disabled.
+- Both Cloudflare connections returned successful account-list and account-detail API reads. Account IDs were retrieved separately but are intentionally omitted from this public file. The dedicated `whoami` call was not retried because that path had previously been denied by the tool. The account-detail response did not expose a suspension flag; the previous `suspended:true` claim for Test Account could not be reproduced in this check.
+- `god-confiqs-installer` still has no bindings; workers.dev and Version URLs are enabled. Version 16 is annotated as `staging` and points to commit `079f3bd3a2639948b454d7027c624e98571eb119`; the active production deployment remains version 11 at 100%. The staging source is behind the current GitHub branch HEAD.
+- The external fetch tool could not open either the root or staging workers.dev URL at `/` or `/health`. This is not evidence of a Worker HTTP failure; public reachability remains unverified.
+- Test Account currently lists four Workers and four D1 databases. Two separate test Workers, `god-confiqs-7b29f566ab` and `god-confiqs-94c5e621d0`, each have a separate same-named D1 binding. Each D1 exposes `admins`, `sessions`, `settings`, and `users`; direct read-only counts for all four tables in both databases are zero. This confirms resource-binding separation only, not a live runtime/session-isolation test.
+- The legacy `god-confiqs-tenants` D1 was inspected with direct read-only SQL against `sqlite_master`: 11 application tables plus the internal `_cf_KV` table exist. Counts for all 11 application tables are zero. No row contents were read, and this database was not used for a new installation.
+- CI tests remain mock/in-memory evidence only. They exercise explicit cancellation, OAuth/keyring checks, inherited credential cleanup, bootstrap single-use, login/logout, CSRF/origin checks, rate limiting, and two independent in-memory installations. They do not prove a real Cloudflare Device Flow, live provisioning, first-admin registration, external health, or cross-account isolation.
+- Customer panel remains a prototype: complete VLESS/proxy management, subscriptions, devices, traffic, and actual expiry enforcement are unfinished.
+- No Cloudflare resources were created or changed. Protected Workers and the legacy D1 remain read-only.
+
+### Updated release checklist
+
+- [x] Recheck GitHub branch, PR, commit and CI; note that branch protection is disabled.
+- [ ] Verify root/staging workers.dev health and public rendering from an external browser.
+- [ ] Complete a fresh local Wrangler Device Flow and review actual consent scopes.
+- [ ] Create one explicitly approved fresh Worker/D1 pair in Test Account; verify schema, bindings, security settings and URL.
+- [ ] Verify live cancellation creates no resources.
+- [ ] Verify bootstrap, first-admin registration, login/logout, session expiry, rate limiting and CSRF/origin on the live customer Worker.
+- [ ] Run runtime isolation tests between two fresh installations/accounts.
+- [ ] Verify production deployment and external health without promoting staging prematurely.
+- [ ] Complete VLESS/proxy/subscription/device/traffic/expiry functionality.
+- [x] Record this dated audit without changing protected Cloudflare resources.
+
+No Worker or D1 write, deployment, deletion, rename, or overwrite was performed during this audit.
