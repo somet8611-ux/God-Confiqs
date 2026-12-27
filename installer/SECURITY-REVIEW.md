@@ -139,3 +139,16 @@ The previous CLI checked the newly deployed panel six times with 1.5-second paus
 - [x] Record this dated audit without changing protected Cloudflare resources.
 
 No Worker or D1 write, deployment, deletion, rename, or overwrite was performed during this audit.
+
+
+## 27 December 2026 — live governance and deployment recheck
+
+- The installer source branch head is `245934c3f348527b2403da2eb179cedb120b3516`; PR #3 remains open and Draft. GitHub Actions run 110 on this head completed successfully. Comparing the preceding daily-report commit to this head shows only the report file changed; no application-source changes were introduced in that interval.
+- GitHub's branch endpoint reports `protected: false` and protection disabled. The separate detailed branch-protection endpoint returned HTTP 403 to the connected integration, so the exact ruleset configuration could not be inspected. Treat the absence of branch protection as a governance risk; require appropriate review/status protections before merging or releasing.
+- Both Cloudflare connections independently authenticated and returned their account inventories. Primary inventory has 41 Workers / 10 D1 databases; Test Account has 5 Workers / 4 D1 databases and no `god-confiqs-installer`. Its two existing customer-like Worker/D1 pairs are pre-existing and are not evidence of fresh provisioning by this installer.
+- Cloudflare confirms installer version 16 (v0.2.9) is tagged `staging`, has zero bindings, and is not promoted. Production remains version 11 at 100% traffic. The workers.dev subdomain is enabled; no custom domain was observed.
+- External opens of root and staging `/` and `/health` were unavailable to the verification environment. This is an inability to verify external reachability, not proof of Worker failure.
+- Direct `sqlite_master` inspection of legacy `god-confiqs-tenants` found 11 application tables. Separate read-only counts for every application table returned zero. No row contents were read; do not reuse this legacy database for new installs.
+- The source still uses local Wrangler Device Flow and OS-keyring storage, with broad non-resource-granular scopes and explicit consent review. It does not offer a public browser-only OAuth route. The customer panel remains incomplete for full proxy/configuration management, subscriptions, devices, traffic accounting, and actual expiry enforcement.
+- CI/mock evidence remains distinct from live evidence. No fresh account installation, live cancellation, first-admin registration, deployed tenant session/security test, or cross-tenant runtime isolation test was completed.
+- No Cloudflare resource, binding, route, alias, secret, or deployment was changed in this recheck.

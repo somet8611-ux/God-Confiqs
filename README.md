@@ -255,3 +255,8 @@ Bug reports, suggestions, and contributions are welcome.
 
 - Creator and collaboration: [@itsmamadhasan](https://t.me/itsmamadhasan)
 - Official Telegram channel: [t.me/thegodconfigs](https://t.me/thegodconfigs)
+
+
+### Installer release gate — 27 December 2026
+
+The installer remains a preview, not a production-ready public service. The current source branch is an open Draft PR and GitHub reports branch protection disabled; the detailed protection endpoint was not readable through the connected integration. Cloudflare reports version 16 as staging and version 11 at 100% production traffic. The staging version has not been promoted. External checks of the root and staging `workers.dev` pages and `/health` could not be completed by the audit environment, so reachability is unverified. GitHub Actions run 110 passed source/CI checks, but this does not prove a live Cloudflare install, consent flow, tenant isolation, or public HTTP health. Keep the release gate closed until those live tests pass.
