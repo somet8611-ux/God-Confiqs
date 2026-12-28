@@ -152,3 +152,14 @@ No Worker or D1 write, deployment, deletion, rename, or overwrite was performed 
 - The source still uses local Wrangler Device Flow and OS-keyring storage, with broad non-resource-granular scopes and explicit consent review. It does not offer a public browser-only OAuth route. The customer panel remains incomplete for full proxy/configuration management, subscriptions, devices, traffic accounting, and actual expiry enforcement.
 - CI/mock evidence remains distinct from live evidence. No fresh account installation, live cancellation, first-admin registration, deployed tenant session/security test, or cross-tenant runtime isolation test was completed.
 - No Cloudflare resource, binding, route, alias, secret, or deployment was changed in this recheck.
+
+
+## 28 December 2026 — live governance and CI integration recheck
+
+- Branch `installer-hardening-2026-11-27` is at `4355debc48a1d31ae7073485b6b6e06d09396ab9`; PR #3 remains open and Draft. GitHub's branch endpoint explicitly reports `protected: false` and protection disabled. A direct protection endpoint read returned HTTP 403 to the connected integration, so no additional ruleset details are claimed.
+- GitHub Actions run #114 for this exact HEAD completed successfully. This confirms the configured source/static and mock/in-memory tests only; it is not evidence of live OAuth, provisioning, deployment, external HTTP, or tenant isolation.
+- Cloudflare Git Integration's PR comment updated 2026-12-28 16:19 UTC reports a failed preview build targeting the separate protected `god-confiqs-fixed` Worker, with deployment state `Not deployed`. Keep this failure distinct from the successful GitHub Actions run and from the Installer Worker's Cloudflare version state. Do not change the protected Worker as part of this audit.
+- Cloudflare API still reports Installer version 16 tagged `staging`, with version 11 serving 100% of active production traffic. The Installer Worker has zero bindings. External root/staging `/` and `/health` opens remain unavailable in this verification environment; reachability is unverified, not a confirmed runtime failure.
+- Both Cloudflare connections authenticated independently. The primary account contains the Installer and protected legacy Workers; the separate Test Account has no Worker named `god-confiqs-installer`. Existing customer-like resources in that account are pre-existing, not fresh installs.
+- Direct `sqlite_master` inspection of legacy `god-confiqs-tenants` found 11 application tables. Separate read-only `COUNT(*)` queries returned zero for each. No row contents were read; this database remains prohibited for new installs.
+- No Cloudflare resource or setting was changed. The release gate remains closed pending branch governance, resolution of the unrelated protected-Worker preview failure, external HTTP verification, and fresh-account live provisioning/isolation tests.
