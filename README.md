@@ -274,3 +274,8 @@ The installer remains a preview, not a production-ready public service. The bran
 - Installer version 16 remains on the staging alias; production version 11 still serves 100% of traffic. The installer has no bindings and workers.dev is enabled. External root and /health checks for both staging and production remain unverified because the verification environment could not open those hosts.
 - The customer template currently supports basic user CRUD, proxy listing, and settings reads. Proxy mutation, actual VLESS configuration, subscriptions, device management, traffic accounting, and expiry enforcement are not implemented. The expire_at field alone is not an expiry feature.
 - Branch protection is disabled. Keep the release gate closed until repository protections, fresh-account live authorization/provisioning, security checks, runtime isolation, and external health/reachability are verified.
+
+
+### Wrangler host platform support
+
+The installer requires Node.js 20 or newer, but Wrangler also has host-OS requirements. Cloudflare's current installation documentation (updated 30 November 2026) lists Windows 11 or later, macOS 13.5 or later, and Linux distributions supporting glibc 2.35. A generic Windows/macOS/Linux label does not mean every release of those operating systems is supported. Use a documented supported host for the local CLI.
