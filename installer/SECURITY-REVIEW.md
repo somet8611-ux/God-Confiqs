@@ -176,3 +176,8 @@ No Worker or D1 write, deployment, deletion, rename, or overwrite was performed 
 - Branch protection remains disabled. The detailed protection endpoint is inaccessible to the connected integration (HTTP 403); no stronger protection claim is made.
 - The legacy god-confiqs-tenants D1 contains 11 application tables plus internal _cf_KV; separate read-only counts for all 11 application tables are zero. No row contents were read.
 - No Cloudflare resources or settings were modified during this audit.
+
+
+## 29 December 2026 — Wrangler host-platform support note
+
+Cloudflare's current Wrangler installation documentation (updated 2026-11-30) lists supported host platforms as Windows 11+, macOS 13.5+, and Linux distributions that support glibc 2.35. The installer itself checks only for Node.js 20+, so that Node check does not imply every Windows/macOS/Linux release is supported by Wrangler. Users should run the local CLI on a documented supported host. This is a host-tool requirement; it does not change the workers.dev hosting model.
