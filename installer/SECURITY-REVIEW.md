@@ -163,3 +163,16 @@ No Worker or D1 write, deployment, deletion, rename, or overwrite was performed 
 - Both Cloudflare connections authenticated independently. The primary account contains the Installer and protected legacy Workers; the separate Test Account has no Worker named `god-confiqs-installer`. Existing customer-like resources in that account are pre-existing, not fresh installs.
 - Direct `sqlite_master` inspection of legacy `god-confiqs-tenants` found 11 application tables. Separate read-only `COUNT(*)` queries returned zero for each. No row contents were read; this database remains prohibited for new installs.
 - No Cloudflare resource or setting was changed. The release gate remains closed pending branch governance, resolution of the unrelated protected-Worker preview failure, external HTTP verification, and fresh-account live provisioning/isolation tests.
+
+
+## 29 December 2026 — current inventory and feature-scope verification
+
+- Both Cloudflare connections were independently identified through the permitted identity path and account inventory read. Current inventory reads returned 41 Workers / 10 D1 databases in Primary and 5 Workers / 4 D1 databases in Test Account. Account IDs and private identity details are omitted from this public review.
+- Test Account has two pre-existing GOD CONFIQS-named Worker/D1 pairs. Read-only settings show each Worker has its own distinct D1 binding. This is configuration-level separation only; it does not prove a fresh installer execution or runtime tenant isolation.
+- Installer version 16 remains tagged staging; production version 11 serves 100% of active traffic. Installer bindings remain empty. workers.dev is enabled. External root and /health requests for production and staging could not be opened by the verification environment, so reachability remains unverified rather than classified as failure.
+- The customer template's implemented routes are limited to first-admin registration, login/logout, current-account identity, basic tenant-user list/create/update/delete, proxy list read, and settings read. There are no proxy mutation routes, VLESS configuration generation routes, subscription routes, device routes, or traffic-accounting routes. The expire_at field is stored and editable, but no expiry enforcement or scheduled expiry workflow is implemented. Do not describe these features as available.
+- Current source review confirms a 30-day HttpOnly/Secure/SameSite=Strict session cookie, IP-hash login/registration throttling, same-origin checks for state-changing API requests, account-scoped tenant queries, one-time bootstrap-code hash, and no legacy service binding in the customer template. These are source findings, not live deployed security test results.
+- GitHub Actions runs #117 (push) and #118 (pull_request) both passed on branch HEAD dcbf11714c9ab93ae52660c93d187707cd1eabf3. They remain static/mock/in-memory evidence only.
+- Branch protection remains disabled. The detailed protection endpoint is inaccessible to the connected integration (HTTP 403); no stronger protection claim is made.
+- The legacy god-confiqs-tenants D1 contains 11 application tables plus internal _cf_KV; separate read-only counts for all 11 application tables are zero. No row contents were read.
+- No Cloudflare resources or settings were modified during this audit.
