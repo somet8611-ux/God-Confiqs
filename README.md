@@ -265,3 +265,12 @@ The installer remains a preview, not a production-ready public service. The curr
 ### Installer release gate — 28 December 2026
 
 The installer remains a preview, not a production-ready public service. The branch endpoint confirms branch protection is disabled; the detailed protection endpoint is not readable through the connected integration. GitHub Actions run 114 passed for the current source HEAD, but this is source/CI evidence only. A separate Cloudflare Git Integration comment reports a failed preview build targeting the protected `god-confiqs-fixed` Worker with deployment state `Not deployed`; this is distinct from the successful GitHub Actions run and does not indicate a successful deployment. Cloudflare still reports Installer version 16 as staging and version 11 at 100% production traffic. Root and staging workers.dev HTTP checks remain unverified in the audit environment. Keep the release gate closed until branch governance, external reachability, fresh-account provisioning, and live tenant-isolation checks are complete.
+
+
+## 29 December 2026 — latest installer verification
+
+- GitHub Actions runs #117 (push) and #118 (pull request) passed on the audit HEAD. These are configured static, mocked CLI, and in-memory tests only; they do not prove live OAuth, real provisioning, external HTTP reachability, or runtime tenant isolation.
+- Current Cloudflare read-only inventory reports 41 Workers / 10 D1 databases in Primary and 5 Workers / 4 D1 databases in Test Account. Two pre-existing Test Account Worker/D1 pairs have distinct D1 bindings, which confirms configuration separation only—not a fresh install or live runtime isolation.
+- Installer version 16 remains on the staging alias; production version 11 still serves 100% of traffic. The installer has no bindings and workers.dev is enabled. External root and /health checks for both staging and production remain unverified because the verification environment could not open those hosts.
+- The customer template currently supports basic user CRUD, proxy listing, and settings reads. Proxy mutation, actual VLESS configuration, subscriptions, device management, traffic accounting, and expiry enforcement are not implemented. The expire_at field alone is not an expiry feature.
+- Branch protection is disabled. Keep the release gate closed until repository protections, fresh-account live authorization/provisioning, security checks, runtime isolation, and external health/reachability are verified.
